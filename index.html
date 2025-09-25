@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днем Рождения, Тёма! 🎮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: 'Arial', sans-serif;
+            color: white;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .shelf-container {
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .shelf {
+            display: flex;
+            gap: 8px;
+            padding: 20px;
+            background: linear-gradient(180deg, #8B4513, #A0522D);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            min-width: fit-content;
+            position: relative;
+            align-items: flex-end;
+        }
+
+        .shelf::before {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(180deg, #654321, #8B4513);
+            border-radius: 0 0 10px 10px;
+        }
+
+        .game-case {
+            width: 45px;
+            height: 120px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .game-case-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .game-case.flipped .game-case-inner {
+            transform: rotateY(180deg);
+        }
+
+        .game-case-spine, .game-case-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 3px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-case-spine {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border: 2px solid #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px 3px;
+        }
+
+        .game-case-front {
+            background: #2c3e50;
+            border: 2px solid #ecf0f1;
+            transform: rotateY(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-case-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 1px;
+        }
+
+        .game-case-front .placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 5px;
+        }
+
+        .game-spine-top {
+            height: 25px;
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            border-radius: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-spine-text {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 8px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+            padding: 5px 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(0,0,0,0.1));
+            border-radius: 1px;
+            margin: 5px 0;
+        }
+
+        .game-spine-disc {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ecf0f1, #bdc3c7);
+            border: 1px solid #95a5a6;
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.3),
+                0 1px 3px rgba(0, 0, 0, 0.3);
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .game-spine-disc::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #2c3e50;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-case:hover:not(.flipped) {
+            transform: translateY(-10px) scale(1.05);
+        }
+
+        .game-case.flipped {
+            transform: translateY(-20px) translateX(20px) scale(1.3);
+            z-index: 100;
+        }
+
+        .game-case.active {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .year-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: bold;
+            color: #ecf0f1;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+        }
+
+        /* Разные цвета для коробок разных десятилетий */
+        .game-case[data-decade="2000s"] .game-case-spine {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+
+        .game-case[data-decade="2010s"] .game-case-spine {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+        }
+
+        .game-case[data-decade="2020s"] .game-case-spine {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .game-case[data-decade="2000s"] .game-spine-top {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+
+        .game-case[data-decade="2010s"] .game-spine-top {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .game-case[data-decade="2020s"] .game-spine-top {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .game-info {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .game-title {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+
+        .audio-player {
+            margin-top: 15px;
+        }
+
+        .audio-player audio {
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .birthday-message {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            margin: 30px 20px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .birthday-message h2 {
+            color: #f39c12;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .birthday-message p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .shelf {
+                gap: 6px;
+                padding: 15px;
+            }
+
+            .game-case {
+                width: 35px;
+                height: 100px;
+            }
+
+            .game-spine-text {
+                font-size: 7px;
+            }
+
+            .year-label {
+                font-size: 10px;
+            }
+
+            .game-case.flipped {
+                transform: translateY(-15px) translateX(10px) scale(1.2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 С Днем Рождения, Тёма! 🎉</h1>
+        <p>25 лет игровых приключений!</p>
+    </div>
+
+    <div class="shelf-container">
+        <div class="shelf" id="gameShelf">
+            <!-- Игры будут добавлены через JavaScript -->
+        </div>
+    </div>
+
+    <div class="game-info" id="gameInfo">
+        <div class="game-title">Нажми на любую коробку с игрой, чтобы увидеть обложку и услышать саундтрек!</div>
+        <div class="audio-player" id="audioPlayer" style="display: none;">
+            <audio controls id="gameAudio">
+                Ваш браузер не поддерживает аудио элемент.
+            </audio>
+        </div>
+    </div>
+
+    <div class="birthday-message">
+        <h2>🎮 Игры - это твоя жизнь! 🎮</h2>
+        <p>
+            Дорогой Тёма! Поздравляю тебя с 25-летием! 🎂<br>
+            Пусть каждая новая игра приносит тебе столько же радости, сколько принесли все предыдущие!<br>
+            Желаю тебе эпических побед, незабываемых приключений и всегда полной полоски здоровья! ❤️<br><br>
+            <strong>Level Up: Age 25! 🆙</strong>
+        </p>
+    </div>
+
+    <script>
+        const games = [
+            { year: 2000, title: "Diablo II", audio: "./audio/diablo2.mp3", image: "https://www.google.com/url?sa=i&url=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FDiablo_II&psig=AOvVaw11gHSbO_qMvwMKH3g8GSPC&ust=1758914734220000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCLjH95HS9I8DFQAAAAAdAAAAABAE" },
+            { year: 2001, title: "GTA Vice City", audio: "./audio/gta-vice-city.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/2/26/V_City-PS2.jpg/960px-V_City-PS2.jpg" },
+            { year: 2002, title: "Morrowind", audio: "./audio/morrowind.mp3", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEMQxAmaXR5XLs1Cf1rKRZYcxhCrczPRNZrA&s" },
+            { year: 2003, title: "Call of Duty", audio: "./audio/call-of-duty.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/4/41/Codbox.jpg/500px-Codbox.jpg" },
+            { year: 2004, title: "Half-Life 2", audio: "./audio/half-life2.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/0/0c/HL2box.jpg/274px-HL2box.jpg" },
+            { year: 2005, title: "RE 4", audio: "./audio/re4.mp3", image: "https://m.media-amazon.com/images/M/MV5BZWY3ZjRiNTctYzU2My00NDIwLWI3NTAtNmUwZDBlZjlhYjI4XkEyXkFqcGc@._V1_.jpg" },
+            { year: 2006, title: "TES IV: Oblivion", audio: "./audio/oblivion.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/c/cb/TES4Oblivion_box.jpg" },
+            { year: 2007, title: "S.T.A.L.K.E.R.: SoC", audio: "./audio/stalker-soc.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/9/99/Stalkercover.jpg/330px-Stalkercover.jpg" },
+            { year: 2008, title: "Dead Space", audio: "./audio/dead-space.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/5/57/Dead_Space_Box_Art.jpg" },
+            { year: 2009, title: "Dragon Age", audio: "./audio/dragon-age.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/c/ce/DAO_rus.jpg" },
+            { year: 2010, title: "Mass Effect 2", audio: "./audio/mass-effect2.mp3", image: "https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcT7W38PDdvbs_uYGn7kkm6Tm2tGaK_urhnKCW0t2iGtlHRrFjSavNVUWXS78YU_d6MF6IS_9R4VkAuR2Jjv572zCgVjm-Qp9idNkiLIKg" },
+            { year: 2011, title: "TES V: Skyrim", audio: "./audio/skyrim.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/3/3a/The_Elder_Scrolls_V_-_Skyrim.jpg" },
+            { year: 2012, title: "Dishonored", audio: "./audio/dishonored.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/7/75/Dishonored.jpg/330px-Dishonored.jpg" },
+            { year: 2013, title: "BioShock Infinite", audio: "./audio/bioshock-infinite.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/3/35/BioShock_Infinite.jpeg" },
+            { year: 2014, title: "Dark Souls II", audio: "./audio/dark-souls2.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/2/22/Dark_souls_2.jpg" },
+            { year: 2015, title: "Bloodborne", audio: "./audio/bloodborne.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/c/c7/%D0%9E%D0%B1%D0%BB%D0%BE%D0%B6%D0%BA%D0%B0_Bloodborne.jpg" },
+            { year: 2016, title: "DOOM", audio: "./audio/doom.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/f/fc/Doom_new_cover_art.jpg" },
+            { year: 2017, title: "Hollow Knight", audio: "./audio/hk.mp3", image: "https://upload.wikimedia.org/wikipedia/en/thumb/0/04/Hollow_Knight_first_cover_art.webp/274px-Hollow_Knight_first_cover_art.webp.png" },
+            { year: 2018, title: "Kingdom Come", audio: "./audio/kingdom-come.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/f/fd/Kingdom_Come_Deliverance.jpg" },
+            { year: 2019, title: "Devil May Cry 5", audio: "./audio/dmc5.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/thumb/8/80/DevilMayCry5.jpg/274px-DevilMayCry5.jpg" },
+            { year: 2020, title: "Cyberpunk 2077", audio: "audio/2077.mp3", image: "https://www.lovetechhatewaste.com/wp-content/uploads/2024/01/cyberpunk-2077-ultimate-edition-3-disc.jpg" },
+            { year: 2021, title: "RE Village", audio: "./audio/re-village.mp3", image: "https://upload.wikimedia.org/wikipedia/en/2/2c/Resident_Evil_Village.png" },
+            { year: 2022, title: "S.T.A.L.K.E.R. 2", audio: "./audio/stalker2.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/5/5c/S.T.A.L.K.E.R._2_Logo.png" },
+            { year: 2023, title: "The Legend of Zelda: Tears of the Kingdom", audio: "./audio/zelda.mp3", image: "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg" },
+            { year: 2024, title: "Kingdom Come II", audio: "./audio/kingdom-come2.mp3", image: "https://upload.wikimedia.org/wikipedia/ru/8/8d/Kingdom_Come_-_Deliverance_II.jpg" },
+            { year: 2025, title: "Hollow Knight: Silksong", audio: "./audio/hk2.mp3", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8UsX9y7SAirCr8-c5Y5OQO66Rh6JwX3-1Tw&s" }
+        ];
+
+        const shelf = document.getElementById('gameShelf');
+        const gameInfo = document.getElementById('gameInfo');
+        let currentAudio = null;
+        let currentFlippedCase = null;
+
+        function getDecade(year) {
+            if (year >= 2000 && year <= 2009) return '2000s';
+            if (year >= 2010 && year <= 2019) return '2010s';
+            if (year >= 2020 && year <= 2029) return '2020s';
+            return '2020s';
+        }
+
+        // Создаем коробки с играми
+        games.forEach((game, index) => {
+            const gameCase = document.createElement('div');
+            gameCase.className = 'game-case';
+            gameCase.dataset.gameIndex = index;
+            gameCase.dataset.decade = getDecade(game.year);
+
+            const gameCaseInner = document.createElement('div');
+            gameCaseInner.className = 'game-case-inner';
+
+            // Корешок (задняя сторона)
+            const spine = document.createElement('div');
+            spine.className = 'game-case-spine';
+
+            const spineTop = document.createElement('div');
+            spineTop.className = 'game-spine-top';
+
+            const spineText = document.createElement('div');
+            spineText.className = 'game-spine-text';
+            spineText.textContent = game.title;
+
+            const spineDisc = document.createElement('div');
+            spineDisc.className = 'game-spine-disc';
+
+            spine.appendChild(spineTop);
+            spine.appendChild(spineText);
+            spine.appendChild(spineDisc);
+
+            // Лицевая сторона
+            const front = document.createElement('div');
+            front.className = 'game-case-front';
+
+            if (game.image) {
+                const img = document.createElement('img');
+                img.src = game.image;
+                img.alt = game.title;
+                img.onerror = function() {
+                    // Если изображение не загрузилось, показываем плейсхолдер
+                    this.style.display = 'none';
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder';
+                    placeholder.textContent = game.title;
+                    front.appendChild(placeholder);
+                };
+                front.appendChild(img);
+            } else {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'placeholder';
+                placeholder.textContent = game.title;
+                front.appendChild(placeholder);
+            }
+
+            const yearLabel = document.createElement('div');
+            yearLabel.className = 'year-label';
+            yearLabel.textContent = game.year;
+
+            gameCaseInner.appendChild(spine);
+            gameCaseInner.appendChild(front);
+            gameCase.appendChild(gameCaseInner);
+            gameCase.appendChild(yearLabel);
+            shelf.appendChild(gameCase);
+
+            gameCase.addEventListener('click', () => toggleGame(index));
+        });
+
+        function toggleGame(index) {
+            const game = games[index];
+            const gameCase = document.querySelector(`[data-game-index="${index}"]`);
+
+            // Если эта же коробка уже открыта, закрываем её
+            if (currentFlippedCase === gameCase) {
+                gameCase.classList.remove('flipped', 'active');
+                currentFlippedCase = null;
+
+                // Останавливаем аудио
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio = null;
+                }
+
+                // Возвращаем исходное сообщение
+                gameInfo.innerHTML = `
+                    <div class="game-title">Нажми на любую коробку с игрой, чтобы увидеть обложку и услышать саундтрек!</div>
+                `;
+                return;
+            }
+
+            // Закрываем предыдущую коробку
+            if (currentFlippedCase) {
+                currentFlippedCase.classList.remove('flipped', 'active');
+            }
+
+            // Останавливаем текущее аудио
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+
+            // Открываем новую коробку
+            gameCase.classList.add('flipped', 'active');
+            currentFlippedCase = gameCase;
+
+            // Обновляем информацию об игре
+            gameInfo.innerHTML = `
+                <div class="game-title">${game.title} (${game.year})</div>
+                <div class="audio-player">
+                    <audio controls id="gameAudio">
+                        <source src="${game.audio}" type="audio/mpeg">
+                        Ваш браузер не поддерживает аудио элемент.
+                    </audio>
+                </div>
+            `;
+
+            // Получаем новый аудио элемент
+            currentAudio = document.getElementById('gameAudio');
+
+            // Автоматически начинаем воспроизведение
+            setTimeout(() => {
+                currentAudio.play().catch(e => {
+                    console.log('Автовоспроизведение заблокировано браузером');
+                });
+            }, 400); // Задержка для анимации переворота
+
+            // Убираем активный класс когда аудио заканчивается
+            currentAudio.addEventListener('ended', () => {
+                gameCase.classList.remove('active');
+            });
+        }
+
+        // Закрытие коробки при клике вне её
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.game-case') && !e.target.closest('.game-info')) {
+                if (currentFlippedCase) {
+                    currentFlippedCase.classList.remove('flipped', 'active');
+                    currentFlippedCase = null;
+
+                    if (currentAudio) {
+                        currentAudio.pause();
+                        currentAudio.currentTime = 0;
+                        currentAudio = null;
+                    }
+
+                    gameInfo.innerHTML = `
+                        <div class="game-title">Нажми на любую коробку с игрой, чтобы увидеть обложку и услышать саундтрек!</div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
